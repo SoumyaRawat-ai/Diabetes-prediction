@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Diabetes Risk Checker</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg-page: #f5f7fb;
+      --bg-card: #ffffff;
+      --primary: #0d9488;
+      --primary-soft: #e0f4f2;
+      --primary-border: #14b8a6;
+      --danger: #dc2626;
+      --danger-soft: #fee2e2;
+      --text-main: #0f172a;
+      --text-soft: #6b7280;
+      --border-subtle: #e5e7eb;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --shadow-soft: 0 16px 40px rgba(15, 23, 42, 0.06);
+      --transition-fast: 150ms ease-out;
+      --transition-med: 220ms ease-out;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg-page);
+      color: var(--text-main);
+      display: flex;
+      justify-content: center;
+      align-items: stretch;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 1100px;
+      margin: 24px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    /* HEADER */
+    .app-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-logo {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #ecfeff, #e0f2fe);
+      border: 1px solid #bae6fd;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.08);
+    }
+
+    .brand-logo span {
+      font-size: 20px;
+      color: var(--primary);
+    }
+
+    .brand-text h1 {
+      margin: 0;
+      font-size: 1.4rem;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+    }
+
+    .brand-text p {
+      margin: 4px 0 0;
+      color: var(--text-soft);
+      font-size: 0.85rem;
+    }
+
+    .tag-pill {
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      border: 1px solid var(--primary-border);
+      color: var(--primary);
+      font-size: 0.78rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .tag-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--primary);
+    }
+
+    @media (max-width: 800px) {
+      .app-header {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+
+    /* LAYOUT */
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+      gap: 18px;
+    }
+
+    @media (max-width: 900px) {
+      .layout {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    /* CARD */
+    .card {
+      background: var(--bg-card);
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border-subtle);
+      box-shadow: var(--shadow-soft);
+      padding: 18px 20px 20px;
+    }
+
+    .card-header {
+      margin-bottom: 12px;
+    }
+
+    .card-title {
+      font-size: 0.95rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-soft);
+    }
+
+    .card-subtitle {
+      margin-top: 4px;
+      font-size: 0.85rem;
+      color: var(--text-soft);
+    }
+
+    /* FORM */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px 18px;
+      margin-top: 6px;
+    }
+
+    @media (max-width: 700px) {
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field label {
+      font-size: 0.82rem;
+      color: var(--text-soft);
+      font-weight: 500;
+    }
+
+    .field input[type="number"],
+    .field input[type="text"] {
+      width: 100%;
+      padding: 9px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid #d1d5db;
+      background: #f9fafb;
+      color: var(--text-main);
+      font-size: 0.86rem;
+      outline: none;
+      transition: border-color var(--transition-fast),
+        box-shadow var(--transition-fast),
+        background var(--transition-fast);
+    }
+
+    .field input::placeholder {
+      color: #9ca3af;
+    }
+
+    .field input:focus {
+      border-color: var(--primary-border);
+      background: #ffffff;
+      box-shadow: 0 0 0 1px rgba(20, 184, 166, 0.2);
+    }
+
+    .field small {
+      font-size: 0.7rem;
+      color: var(--text-soft);
+    }
+
+    /* BUTTONS */
+    .actions {
+      margin-top: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    .btn {
+      border-radius: 999px;
+      border: none;
+      font-size: 0.82rem;
+      padding: 9px 16px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      font-weight: 500;
+      transition: background var(--transition-med),
+        transform var(--transition-fast),
+        box-shadow var(--transition-med),
+        color var(--transition-fast);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 10px 25px rgba(13, 148, 136, 0.25);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      background: #0f766e;
+    }
+
+    .btn-secondary {
+      background: #ffffff;
+      color: var(--text-soft);
+      border: 1px solid #d1d5db;
+    }
+
+    .btn-secondary:hover {
+      background: #f3f4f6;
+    }
+
+    /* RESULT / STATUS */
+    .status-pill {
+      padding: 7px 11px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+    }
+
+    .status-neutral {
+      background: #e5e7eb;
+      color: #4b5563;
+    }
+
+    .status-neutral .status-dot {
+      background: #9ca3af;
+    }
+
+    .status-safe {
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .status-safe .status-dot {
+      background: var(--primary);
+    }
+
+    .status-risk {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .status-risk .status-dot {
+      background: var(--danger);
+    }
+
+    .result-main {
+      font-size: 1.1rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .result-sub {
+      font-size: 0.85rem;
+      color: var(--text-soft);
+    }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    @media (max-width: 500px) {
+      .metrics-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .metric-chip {
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-subtle);
+      padding: 9px 10px;
+      background: #f9fafb;
+    }
+
+    .metric-label {
+      font-size: 0.75rem;
+      color: var(--text-soft);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .metric-value {
+      margin-top: 2px;
+      font-size: 0.96rem;
+      font-weight: 500;
+    }
+
+    .metric-helper {
+      margin-top: 2px;
+      font-size: 0.72rem;
+      color: var(--text-soft);
+    }
+
+    .footnote {
+      margin-top: 12px;
+      font-size: 0.72rem;
+      color: var(--text-soft);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- HEADER -->
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-logo">
+          <span>🩺</span>
+        </div>
+        <div class="brand-text">
+          <h1>Diabetes Risk Checker</h1>
+          <p>Simple clinical-style tool using a machine learning model.</p>
+        </div>
+      </div>
+      <span class="tag-pill">
+        <span class="tag-dot"></span>
+        ML-assisted screening
+      </span>
+    </header>
+
+    <!-- MAIN -->
+    <main class="layout">
+      <!-- INPUT CARD -->
+      <section class="card">
+        <div class="card-header">
+          <div class="card-title">Patient details</div>
+          <div class="card-subtitle">
+            Enter the health parameters required by the diabetes prediction model.
+          </div>
+        </div>
+
+        <!-- IMPORTANT: action + name attributes must match your Flask app.py -->
+        <form action="{{ url_for('predict') }}" method="post" id="diabetes-form">
+          <div class="form-grid">
+            <div class="field">
+              <label for="pregnancies">Pregnancies</label>
+              <input type="number" id="pregnancies" name="pregnancies" min="0" placeholder="e.g. 2" required />
+              <small>Number of times pregnant.</small>
+            </div>
+
+            <div class="field">
+              <label for="glucose">Glucose (mg/dL)</label>
+              <input type="number" id="glucose" name="glucose" min="0" placeholder="e.g. 120" required />
+              <small>Plasma glucose concentration.</small>
+            </div>
+
+            <div class="field">
+              <label for="bloodpressure">Blood Pressure (mmHg)</label>
+              <input type="number" id="bloodpressure" name="bloodpressure" min="0" placeholder="e.g. 80" required />
+              <small>Diastolic blood pressure.</small>
+            </div>
+
+            <div class="field">
+              <label for="skinthickness">Skin Thickness (mm)</label>
+              <input type="number" id="skinthickness" name="skinthickness" min="0" placeholder="e.g. 20" required />
+              <small>Triceps skin fold thickness.</small>
+            </div>
+
+            <div class="field">
+              <label for="insulin">Insulin (IU/mL)</label>
+              <input type="number" id="insulin" name="insulin" min="0" placeholder="e.g. 85" required />
+              <small>2-hour serum insulin.</small>
+            </div>
+
+            <div class="field">
+              <label for="bmi">BMI (kg/m²)</label>
+              <input type="number" step="0.1" id="bmi" name="bmi" min="0" placeholder="e.g. 26.5" required />
+              <small>Body mass index.</small>
+            </div>
+
+            <div class="field">
+              <label for="dpf">Diabetes Pedigree Function</label>
+              <input type="number" step="0.01" id="dpf" name="dpf" min="0" placeholder="e.g. 0.45" required />
+              <small>Family history related risk score.</small>
+            </div>
+
+            <div class="field">
+              <label for="age">Age (years)</label>
+              <input type="number" id="age" name="age" min="1" placeholder="e.g. 35" required />
+              <small>Age of the patient.</small>
+            </div>
+          </div>
+
+          <div class="actions">
+            <button type="reset" class="btn btn-secondary">
+              Clear
+            </button>
+            <button type="submit" class="btn btn-primary">
+              Predict risk
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <!-- RESULT CARD -->
+      <section class="card">
+        <div class="card-header">
+          <div class="card-title">Screening result</div>
+          <div class="card-subtitle">
+            Model-based interpretation of the entered values.
+          </div>
+        </div>
+
+        {% if prediction_text %}
+          {% if "Diabetes" in prediction_text %}
+            <div class="status-pill status-risk">
+              <span class="status-dot"></span>
+              <span>High diabetes risk</span>
+            </div>
+            <div class="result-main">{{ prediction_text }}</div>
+            <div class="result-sub">
+              This result suggests an increased chance of diabetes. Please consult a healthcare professional for further evaluation.
+            </div>
+          {% else %}
+            <div class="status-pill status-safe">
+              <span class="status-dot"></span>
+              <span>Low diabetes risk</span>
+            </div>
+            <div class="result-main">{{ prediction_text }}</div>
+            <div class="result-sub">
+              Current values indicate relatively low diabetes risk. Maintaining healthy lifestyle habits is still recommended.
+            </div>
+          {% endif %}
+        {% else %}
+          <div class="status-pill status-neutral">
+            <span class="status-dot"></span>
+            <span>No prediction yet</span>
+          </div>
+          <div class="result-main">Awaiting patient data.</div>
+          <div class="result-sub">
+            Enter the parameters on the left and click “Predict risk” to see the model output here.
+          </div>
+        {% endif %}
+
+        <div class="metrics-grid">
+          <div class="metric-chip">
+            <div class="metric-label">Model type</div>
+            <div class="metric-value">Voting ensemble</div>
+            <div class="metric-helper">Random Forest + Logistic Regression + SVM.</div>
+          </div>
+          <div class="metric-chip">
+            <div class="metric-label">Usage note</div>
+            <div class="metric-value">Screening only</div>
+            <div class="metric-helper">Not a substitute for professional diagnosis.</div>
+          </div>
+        </div>
+
+        <p class="footnote">
+          This web tool is intended for educational and screening support purposes only. It does not provide a medical diagnosis and should not be used as a basis for treatment decisions.
+        </p>
+      </section>
+    </main>
+  </div>
+</body>
+</html>
